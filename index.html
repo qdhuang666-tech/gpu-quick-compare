@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GPU Atlas · 启动说明</title>
+  <link rel="stylesheet" href="web/style.css" />
+  <section
+    style="max-width: 580px; margin: 12vh auto; padding: 32px; line-height: 1.9"
+  >
+    <h2>GPU Atlas</h2>
+    <p style="padding: 12px; text-align: left">
+      请双击项目中的 <b>GPU-Atlas.cmd</b> 启动应用，让更改直接保存到
+      data/gpus.json。服务已启动时可以直接<a href="http://127.0.0.1:17865/"
+        >进入显卡库</a
+      >。
+    </p>
+    <div id="legacy"></div>
+  </section>
+  <script>
+    try {
+      const rows = Object.values(
+        JSON.parse(localStorage.getItem("gpuAtlas.v1") || "{}"),
+      );
+      if (rows.length) {
+        const link = document.createElement("a");
+        link.download = "gpu-legacy.json";
+        link.href = URL.createObjectURL(
+          new Blob([JSON.stringify(rows, null, 2)], {
+            type: "application/json",
+          }),
+        );
+        link.textContent = "导出旧版的 " + rows.length + " 条修改";
+        document
+          .querySelector("#legacy")
+          .append(link, "，再到新版「数据管理」中导入。");
+      }
+    } catch {
+      document.querySelector("#legacy").textContent =
+        "无法访问此浏览器的旧版数据。";
+    }
+  </script>
+</html>

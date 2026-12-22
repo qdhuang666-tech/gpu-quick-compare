@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+  <link rel="icon" href="assets/gpu.svg" />
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>GPU Atlas · 显卡参数库</title
+  ><link rel="stylesheet" href="style.css" />
+  <header>
+    <div class="bar">
+      <strong><i data-i="chip"></i>GPU Atlas</strong>
+      <nav>
+        <button id="home"><i data-i="grid"></i>显卡库</button
+        ><button id="compare">
+          <i data-i="compare"></i>双卡对比 <small id="count"></small>
+        </button>
+      </nav>
+      <div class="actions">
+        <button id="manage">数据管理</button
+        ><button id="add" class="primary"><i data-i="plus"></i>添加显卡</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <aside>
+      <section>
+        <div class="row">
+          <h2>显卡列表</h2>
+          <span id="total"></span>
+        </div>
+        <div class="search">
+          <i data-i="search"></i
+          ><input
+            type="search"
+            id="q"
+            placeholder="搜索型号、架构或厂商"
+            aria-label="搜索显卡"
+          /><kbd>/</kbd>
+        </div>
+        <div class="filters">
+          <select id="vendor" aria-label="厂商"></select
+          ><select id="category" aria-label="类型"></select>
+        </div>
+      </section>
+      <div id="list"></div>
+    </aside>
+    <article></article>
+  </main>
+  <dialog id="modal">
+    <form id="form">
+      <div class="row">
+        <h2></h2>
+        <button type="button" class="cancel" aria-label="关闭">✕</button>
+      </div>
+      <div id="fields"></div>
+      <footer>
+        <button type="button" class="cancel">取消</button
+        ><button class="primary">保存显卡</button>
+      </footer>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <dialog id="manager">
+    <div class="row">
+      <h2>数据管理</h2>
+      <button id="close-data" aria-label="关闭">✕</button>
+    </div>
+    <p>当前数据文件 <b>data/gpus.json</b></p>
+    <div class="row">
+      <button id="export">导出全部 JSON</button
+      ><a href="template.csv" download>下载 CSV 模板</a>
+    </div>
+    <hr />
+    <h3>导入显卡数据</h3>
+    <p>
+      选择 UTF-8 编码的 JSON 数组或 CSV。按 ID 匹配，无 ID
+      时按厂商、型号和类型匹配。已有记录只更新提供的字段，其他记录保留。
+    </p>
+    <input
+      type="file"
+      id="upload"
+      accept=".json,.csv"
+      aria-label="选择数据文件"
+    />
+    <p id="summary" role="status"></p>
+    <footer>
+      <button id="apply" class="primary" disabled>确认导入</button>
+    </footer>
+  </dialog>
+  <script src="app.js"></script>
+</html>
