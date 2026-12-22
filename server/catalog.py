@@ -10,7 +10,7 @@ import uuid
 from pathlib import Path
 
 REQUIRED = ('vendor', 'name', 'cat')
-NUMBERS = {'mem', 'bw', 'fp', 'ai', 'cores', 'bus', 'power', 'base', 'boost'}
+NUMBERS = {'mem', 'bw', 'fp', 'fp16', 'int8', 'ai', 'cores', 'bus', 'power', 'base', 'boost'}
 FIELDS = NUMBERS | set(REQUIRED) | {'id', 'arch', 'kind', 'note', 'url', 'rateUrl'}
 
 

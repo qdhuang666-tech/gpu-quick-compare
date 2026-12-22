@@ -51,8 +51,10 @@ const fields = {
   vendor: "厂商",
   name: "型号",
   cat: "产品类型",
-  arch: "GPU 架构",
+  arch: "计算架构",
   fp: "FP32 算力",
+  fp16: "FP16 算力",
+  int8: "INT8 算力",
   ai: "AI 算力",
   mem: "显存容量",
   kind: "显存类型",
@@ -67,6 +69,8 @@ const fields = {
 };
 const units = {
   fp: "TFLOPS",
+  fp16: "TFLOPS",
+  int8: "TOPS",
   ai: "TOPS",
   mem: "GB",
   bw: "GB/s",
@@ -110,6 +114,13 @@ function results() {
           norm(
             [
               x.vendor,
+              {
+                华为: "Huawei Ascend 昇腾",
+                昆仑芯: "Kunlunxin 百度",
+                平头哥: "阿里云 T-Head",
+                沐曦: "MetaX",
+                寒武纪: "Cambricon",
+              }[x.vendor],
               x.name,
               x.cat,
               x.arch,
@@ -177,6 +188,14 @@ function source(x) {
 function detail() {
   let x = current;
   const selected = pair.includes(x);
+  const primary =
+    x.fp != null
+      ? "fp"
+      : x.fp16 != null
+        ? "fp16"
+        : x.int8 != null
+          ? "int8"
+          : "fp";
   root.innerHTML =
     '<div class="hero"><div><div class="badges"><b>' +
     esc(x.vendor) +
@@ -191,7 +210,7 @@ function detail() {
     icon("edit") +
     '编辑</button></div></div><img src="assets/gpu.svg" alt="显卡示意图" title="外观示意图"></div>' +
     '<div class="metrics">' +
-    ["fp", "mem", "bw"]
+    [primary, "mem", "bw"]
       .map(
         (k, i) =>
           "<section><div><i>" +
@@ -212,7 +231,17 @@ function detail() {
     "详细参数</h2>" +
     source(x) +
     '</div><div class="specgrid">' +
-    ["arch", "kind", "cores", "bus", "base", "boost", "ai", "power"]
+    [
+      "arch",
+      "kind",
+      "cores",
+      "bus",
+      "base",
+      "boost",
+      "ai",
+      "power",
+      ...["fp", "fp16", "int8"].filter((k) => k !== primary && x[k] != null),
+    ]
       .map(
         (k) =>
           '<div class="row"><span>' +
@@ -273,6 +302,7 @@ function comparison() {
     (b
       ? [
           "fp",
+          ...["fp16", "int8"].filter((k) => a[k] != null || b[k] != null),
           "mem",
           "bw",
           "cores",
