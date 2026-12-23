@@ -11,7 +11,15 @@ from pathlib import Path
 
 REQUIRED = ('vendor', 'name', 'cat')
 NUMBERS = {'mem', 'bw', 'fp', 'fp16', 'int8', 'ai', 'cores', 'bus', 'power', 'base', 'boost'}
-FIELDS = NUMBERS | set(REQUIRED) | {'id', 'arch', 'kind', 'note', 'url', 'rateUrl'}
+NUMBERS.update({
+    'l2', 'cubeCores', 'vectorCores', 'fp64', 'tf32',
+    'bf16', 'fp4', 'fp6', 'mxfp6', 'fp8', 'hif8', 'mxfp8', 'mxfp4',
+    'int4', 'int16', 'int32', 'int64', 'cubeMxfp4',
+    'cubeHif8', 'cubeMxfp8', 'cubeFp8', 'cubeInt8', 'cubeBf16',
+    'cubeFp16', 'cubeTf32', 'vectorFp16', 'vectorBf16', 'vectorFp',
+    'vectorInt8', 'vectorInt16', 'vectorInt32', 'vectorInt64',
+})
+FIELDS = NUMBERS | {'memOptions', 'bwOptions', 'l2Options'} | set(REQUIRED) | {'id', 'arch', 'kind', 'note', 'url', 'rateUrl'}
 
 
 def identity(row):
@@ -50,6 +58,15 @@ def clean(raw):
     return row
 
 
+def check_options(row):
+    for key in ('mem', 'bw', 'l2'):
+        options = row.get(key + 'Options')
+        if options:
+            values = [float(n) for n in options.split('/')]
+            if not all(math.isfinite(n) and n > 0 for n in values) or max(values) != row.get(key):
+                raise ValueError(f'{key} 应填写各档选项中的最大值')
+
+
 def read_catalog(path):
     data = path.read_bytes()
     rows = json.loads(data.decode('utf-8-sig'))
@@ -58,6 +75,7 @@ def read_catalog(path):
     ids, names = set(), set()
     for i, raw in enumerate(rows):
         row = clean(raw)
+        check_options(row)
         if not row.get('id') or row['id'] in ids or identity(row) in names:
             raise ValueError(f'第 {i+1} 条的 id 缺失或记录重复')
         ids.add(row['id'])
@@ -109,7 +127,7 @@ def merge(rows, incoming, mode):
                 item = {**old, **item}
                 if old.get('rateUrl') and any(item.get(k) != old.get(k) for k in ('bw', 'bus')):
                     item.pop('rateUrl', None)
-                    item['note'] = re.sub('带宽按华硕[^。]+。', '', item.get('note', ''))
+                    item['note'] = re.sub('带宽按(?:华硕|微星)[^。]+。', '', item.get('note', ''))
                 if old.get('note', '').startswith('FP32 估算') and item.get('note') == old['note']:
                     if item.get('fp') != old.get('fp'):
                         item['note'] = item['note'].partition('。')[2]
@@ -118,6 +136,7 @@ def merge(rows, incoming, mode):
                 changed += int(item != old)
             else:
                 added.append(item)
+            check_options(item)
             names[name] = key
             indexed[key] = item
         except (ValueError, OverflowError) as exc:

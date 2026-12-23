@@ -52,6 +52,9 @@ const fields = {
   name: "型号",
   cat: "产品类型",
   arch: "计算架构",
+  l2: "L2 缓存",
+  cubeCores: "Cube 核心数",
+  vectorCores: "Vector 核心数",
   fp: "FP32 算力",
   fp16: "FP16 算力",
   int8: "INT8 算力",
@@ -68,6 +71,9 @@ const fields = {
   note: "备注",
 };
 const units = {
+  l2: "MB",
+  cubeCores: "",
+  vectorCores: "",
   fp: "TFLOPS",
   fp16: "TFLOPS",
   int8: "TOPS",
@@ -80,13 +86,54 @@ const units = {
   base: "GHz",
   boost: "GHz",
 };
+// Each precision has an optional aggregate, Cube and Vector measurement.
+const formats = [
+  ["fp64", "FP64"],
+  ["fp", "FP32", null, "vectorFp"],
+  ["tf32", "TF32", "cubeTf32"],
+  ["bf16", "BF16", "cubeBf16", "vectorBf16"],
+  ["fp16", "FP16", "cubeFp16", "vectorFp16"],
+  ["fp8", "FP8", "cubeFp8"],
+  ["fp6", "FP6"],
+  ["fp4", "FP4"],
+  ["hif8", "HiF8", "cubeHif8"],
+  ["mxfp8", "MXFP8", "cubeMxfp8"],
+  ["mxfp6", "MXFP6"],
+  ["mxfp4", "MXFP4", "cubeMxfp4"],
+  ["int4", "INT4"],
+  ["int8", "INT8", "cubeInt8", "vectorInt8"],
+  ["int16", "INT16", null, "vectorInt16"],
+  ["int32", "INT32", null, "vectorInt32"],
+  ["int64", "INT64", null, "vectorInt64"],
+];
+const precisionKeys = [];
+for (const [total, name, cube, vector] of formats) {
+  for (const [key, prefix] of [
+    [total, ""],
+    [cube, "Cube "],
+    [vector, "Vector "],
+  ]) {
+    if (!key) continue;
+    precisionKeys.push(key);
+    fields[key] = prefix + name + (prefix ? "" : " 算力");
+    units[key] = name.startsWith("INT") ? "TOPS" : "TFLOPS";
+  }
+}
+Object.assign(fields, {
+  memOptions: "显存选项 (GB)",
+  bwOptions: "带宽选项 (GB/s)",
+  l2Options: "L2 选项 (MB)",
+});
+const variants = (x, k) => x[k + "Options"];
 const val = (x, k) =>
-  x[k] == null || x[k] === ""
-    ? "—"
-    : k in units
-      ? Number(x[k]).toLocaleString("en-US", { maximumFractionDigits: 5 }) +
-        (units[k] ? " <em>" + units[k] + "</em>" : "")
-      : esc(x[k]);
+  variants(x, k)
+    ? esc(variants(x, k)) + " <em>" + units[k] + "</em>"
+    : x[k] == null || x[k] === ""
+      ? "—"
+      : k in units
+        ? Number(x[k]).toLocaleString("en-US", { maximumFractionDigits: 5 }) +
+          (units[k] ? " <em>" + units[k] + "</em>" : "")
+        : esc(x[k]);
 const options = (k, all) =>
   '<option value="">' +
   all +
@@ -126,12 +173,18 @@ function results() {
               x.arch,
               x.kind,
               x.mem + "GB",
+              x.memOptions
+                ?.split("/")
+                .map((m) => m.trim() + "GB")
+                .join(" "),
               x.cat === "笔记本" ? "Laptop" : "",
             ].join(" "),
           ).includes(norm(t)),
         ),
   );
 }
+const illustration = (x) =>
+  x.cat === "NPU 处理器" ? "assets/npu.svg" : "assets/gpu.svg";
 function renderList() {
   const items = results();
   $("#total").textContent = items.length + " 款";
@@ -143,12 +196,14 @@ function renderList() {
           (!comparing && current === x ? "active" : "") +
           '"><button class="pick" data-id="' +
           x.id +
-          '"><img src="assets/gpu.svg" alt=""><span><b>' +
+          '"><img src="' +
+          illustration(x) +
+          '" alt=""><span><b>' +
           esc(x.name) +
           "</b><small>" +
           esc(x.cat) +
           " · " +
-          (x.mem ? x.mem + " GB" : "—") +
+          (x.mem ? (x.memOptions ? "最高 " : "") + x.mem + " GB" : "—") +
           " " +
           esc(x.kind) +
           '</small></span></button><button class="box ' +
@@ -185,17 +240,53 @@ function source(x) {
         "</a>"
     : "";
 }
+function precisionPanel(x) {
+  const split = formats.some(([, , c, v]) => x[c] != null || x[v] != null);
+  const rows = formats.filter(([k, , c, v]) =>
+    [k, c, v].some((key) => key && x[key] != null),
+  );
+  if (!rows.length) return "";
+  const number = (key) =>
+    !key || x[key] == null
+      ? "—"
+      : Number(x[key]).toLocaleString("en-US", { maximumFractionDigits: 5 });
+  return (
+    '<section class="precision"><div class="row"><h2>' +
+    icon("bolt") +
+    "分精度算力</h2><small>" +
+    (split ? "总计取官方规格" : "理论峰值") +
+    "</small></div>" +
+    "<table><thead><tr><th>精度</th><th>单位</th><th>" +
+    (split ? "总计" : "算力") +
+    "</th>" +
+    (split ? "<th>Cube</th><th>Vector</th>" : "") +
+    "</tr></thead><tbody>" +
+    rows
+      .map(
+        ([k, label, c, v]) =>
+          '<tr><th scope="row">' +
+          label +
+          "</th><td>" +
+          units[k] +
+          "</td><td>" +
+          number(k) +
+          "</td>" +
+          (split
+            ? "<td>" + number(c) + "</td><td>" + number(v) + "</td>"
+            : "") +
+          "</tr>",
+      )
+      .join("") +
+    "</tbody></table></section>"
+  );
+}
 function detail() {
   let x = current;
   const selected = pair.includes(x);
   const primary =
-    x.fp != null
-      ? "fp"
-      : x.fp16 != null
-        ? "fp16"
-        : x.int8 != null
-          ? "int8"
-          : "fp";
+    ["fp", "fp16", "bf16", "int8", ...precisionKeys, "ai"].find(
+      (k) => x[k] != null,
+    ) || "fp";
   root.innerHTML =
     '<div class="hero"><div><div class="badges"><b>' +
     esc(x.vendor) +
@@ -208,24 +299,33 @@ function detail() {
     (selected ? "已加入对比" : "加入对比") +
     '</button><button id="edit">' +
     icon("edit") +
-    '编辑</button></div></div><img src="assets/gpu.svg" alt="显卡示意图" title="外观示意图"></div>' +
+    '编辑</button></div></div><img src="' +
+    illustration(x) +
+    '" alt="硬件示意图" title="外观示意图"></div>' +
     '<div class="metrics">' +
-    [primary, "mem", "bw"]
+    [primary, "mem", "bw", "l2"]
       .map(
         (k, i) =>
           "<section><div><i>" +
-          icon(["bolt", "mem", "speed"][i]) +
+          icon(["bolt", "mem", "speed", "chip"][i]) +
           "</i>" +
           fields[k] +
+          (variants(x, k) ? "上限" : "") +
           (k === "fp" && x.note?.includes("估算")
             ? " <small>估算</small>"
             : "") +
           "</div><strong>" +
-          val(x, k) +
+          (variants(x, k)
+            ? Number(x[k]).toLocaleString("en-US") +
+              " <em>" +
+              units[k] +
+              "</em>"
+            : val(x, k)) +
           "</strong></section>",
       )
       .join("") +
     "</div>" +
+    precisionPanel(x) +
     '<section class="spec"><div class="row"><h2>' +
     icon("spec") +
     "详细参数</h2>" +
@@ -234,14 +334,18 @@ function detail() {
     [
       "arch",
       "kind",
-      "cores",
+      ...(x.cubeCores || x.vectorCores
+        ? ["cubeCores", "vectorCores"]
+        : ["cores"]),
+      "l2",
+      ...["mem", "bw"].filter((k) => variants(x, k)),
       "bus",
       "base",
       "boost",
       "ai",
       "power",
-      ...["fp", "fp16", "int8"].filter((k) => k !== primary && x[k] != null),
     ]
+      .filter((k) => x.cat !== "NPU 处理器" || x[k] != null)
       .map(
         (k) =>
           '<div class="row"><span>' +
@@ -301,8 +405,11 @@ function comparison() {
     "</div>" +
     (b
       ? [
-          "fp",
-          ...["fp16", "int8"].filter((k) => a[k] != null || b[k] != null),
+          ...precisionKeys.filter((k) => a[k] != null || b[k] != null),
+          "l2",
+          ...["cubeCores", "vectorCores"].filter(
+            (k) => a[k] != null || b[k] != null,
+          ),
           "mem",
           "bw",
           "cores",
@@ -326,7 +433,12 @@ function comparison() {
                   (x) =>
                     "<b>" +
                     val(x, k) +
-                    (k in units && max > 0 && a[k] != null && b[k] != null
+                    (k in units &&
+                    !variants(a, k) &&
+                    !variants(b, k) &&
+                    max > 0 &&
+                    a[k] != null &&
+                    b[k] != null
                       ? '<div><i style="width:' +
                         (x[k] / max) * 100 +
                         '%"></i></div>'
@@ -408,8 +520,8 @@ document.onkeydown = (e) => {
 function editor(x) {
   $("#form h2").textContent = x ? "编辑显卡" : "添加显卡";
   let init = x || { cat: "桌面显卡" };
-  $("#fields").innerHTML =
-    Object.keys(fields)
+  const inputs = (keys) =>
+    keys
       .map(
         (k) =>
           "<label>" +
@@ -429,6 +541,33 @@ function editor(x) {
                 : "") +
           (["vendor", "cat", "name"].includes(k) ? " required" : "") +
           "></label>",
+      )
+      .join("");
+  const groups = {
+    其他精度算力: precisionKeys.filter(
+      (k) => !["fp", "fp16", "int8"].includes(k) && !/^(cube|vector)/.test(k),
+    ),
+    "Cube 矩阵单元": [
+      "cubeCores",
+      ...precisionKeys.filter((k) => k.startsWith("cube")),
+    ],
+    "Vector 向量单元": [
+      "vectorCores",
+      ...precisionKeys.filter((k) => k.startsWith("vector")),
+    ],
+    "多档容量与带宽（用 / 分隔）": ["memOptions", "bwOptions", "l2Options"],
+  };
+  const optional = new Set(Object.values(groups).flat());
+  $("#fields").innerHTML =
+    inputs(Object.keys(fields).filter((k) => !optional.has(k))) +
+    Object.entries(groups)
+      .map(
+        ([title, keys]) =>
+          "<details><summary>" +
+          title +
+          '</summary><div class="fieldgroup">' +
+          inputs(keys) +
+          "</div></details>",
       )
       .join("") +
     ["vendor", "cat"]
@@ -455,7 +594,8 @@ function editor(x) {
     e.preventDefault();
     let d = { id: x?.id };
     for (let [k, v] of new FormData(e.target))
-      d[k] = k in units ? (v ? Number(v) : null) : v.trim();
+      if (v || !optional.has(k) || x?.[k] != null)
+        d[k] = k in units ? (v ? Number(v) : null) : v.trim();
     if (!d.name || !d.vendor || !d.cat) return alert("请填写厂商、型号和类型");
     const submit = $("#form .primary");
     submit.disabled = true;
@@ -582,6 +722,17 @@ async function start() {
   $("main").inert = $("header").inert = true;
   try {
     loadRows(await api());
+    const searchFromLink = () => {
+      const query = new URLSearchParams(location.hash.slice(1)).get("q");
+      if (query !== null) {
+        reset();
+        comparing = false;
+        q.value = query;
+        filter();
+      }
+    };
+    window.addEventListener("hashchange", searchFromLink);
+    searchFromLink();
     $("main").inert = $("header").inert = false;
   } catch (error) {
     root.textContent = error.message;

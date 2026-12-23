@@ -12,7 +12,7 @@ from .catalog import merge, parse_upload, read_catalog, write_catalog
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data' / 'gpus.json'
 STATIC = {'/index.html': 'text/html', '/app.js': 'text/javascript', '/style.css': 'text/css',
-          '/assets/gpu.svg': 'image/svg+xml', '/template.csv': 'text/csv'}
+          '/assets/npu.svg': 'image/svg+xml', '/assets/gpu.svg': 'image/svg+xml', '/template.csv': 'text/csv'}
 
 
 class Handler(BaseHTTPRequestHandler):

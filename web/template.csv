@@ -1,1 +1,1 @@
-vendor,name,cat,arch,mem,kind,bw,fp,cores,bus,power,ai,boost,base,note,url,fp16,int8
+vendor,name,cat,arch,mem,kind,bw,fp,cores,bus,power,ai,boost,base,note,url,fp16,int8,l2,cubeCores,vectorCores,fp64,tf32,bf16,fp8,hif8,mxfp8,mxfp6,mxfp4,fp4,fp6,int4,int16,int32,int64,cubeMxfp4,cubeHif8,cubeMxfp8,cubeFp8,cubeInt8,cubeBf16,cubeFp16,cubeTf32,vectorFp16,vectorBf16,vectorFp,vectorInt8,vectorInt16,vectorInt32,vectorInt64,memOptions,bwOptions,l2Options

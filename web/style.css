@@ -700,3 +700,147 @@ footer {
     display: none;
   }
 }
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.metrics section {
+  padding: 17px 8%;
+}
+.metrics section > div {
+  flex-wrap: wrap;
+  font-size: 13px;
+  gap: 5px;
+}
+.metrics strong {
+  font-size: clamp(23px, 2vw, 32px);
+  gap: 5px;
+}
+.metrics em {
+  font-size: 12px;
+}
+.metrics section:nth-child(3) i {
+  background: #dff8f5;
+  color: #009b89;
+}
+.metrics section:last-child i {
+  background: #fff1da;
+  color: #b36a0f;
+}
+.precision {
+  padding: 22px 3.4% 16px;
+  margin-bottom: 18px;
+}
+.precision table {
+  width: 100%;
+  border-spacing: 0;
+  margin-top: 16px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.precision td,
+.precision th {
+  padding: 10px 12px;
+  border-bottom: 1px solid #edf0f6;
+}
+.precision thead th {
+  font-weight: 500;
+  color: var(--muted);
+  background: #f5f8fd;
+}
+.precision th:first-child,
+.precision tr > :nth-child(2) {
+  text-align: left;
+}
+.precision td:nth-child(2) {
+  color: var(--muted);
+  font-size: 12px;
+}
+.precision td:nth-child(3) {
+  color: #274fd0;
+  font-weight: bold;
+}
+.precision tbody tr:hover {
+  background: #f8faff;
+}
+.precision tr:last-child td,
+.precision tbody tr:last-child th {
+  border-bottom: 0;
+}
+#fields details {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--line);
+  padding: 10px 0 0;
+}
+#fields summary {
+  cursor: pointer;
+  font-weight: bold;
+  color: var(--blue);
+}
+.fieldgroup {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+#form footer {
+  background: white;
+  position: sticky;
+  bottom: -24px;
+  padding: 12px 0;
+}
+@media (max-width: 1140px) {
+  .metrics i {
+    display: none;
+  }
+  .metrics section {
+    padding: 14px 9px;
+  }
+  .metrics {
+    gap: 6px;
+  }
+}
+@media (max-width: 954px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metrics strong {
+    display: flex;
+    align-items: baseline;
+    margin-top: 8px;
+  }
+  .metrics section {
+    padding: 14px;
+  }
+  .metrics i {
+    display: flex;
+  }
+  .metrics em {
+    margin: 0;
+  }
+  .metrics section > div {
+    font-size: 12px;
+  }
+  .metrics i {
+    padding: 4px;
+  }
+}
+@media (max-width: 580px) {
+  .precision td,
+  .precision th {
+    padding: 10px 3px;
+    font-size: 12px;
+  }
+  .precision td:nth-child(2) {
+    font-size: 10px;
+  }
+  .line {
+    grid-template-columns: 26% 1fr 1fr;
+  }
+  .line span {
+    overflow-wrap: anywhere;
+  }
+  .metrics i {
+    display: none;
+  }
+}

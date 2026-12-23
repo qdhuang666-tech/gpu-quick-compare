@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 270">
+  <defs>
+    <linearGradient id="base" x2="1" y2="1"><stop stop-color="#507e88"/><stop offset=".55" stop-color="#21424e"/><stop offset="1" stop-color="#112432"/></linearGradient>
+    <linearGradient id="edge"><stop stop-color="#686f81"/><stop offset=".35" stop-color="#fafafa"/><stop offset=".6" stop-color="#b6c1cb"/><stop offset="1" stop-color="#747e90"/></linearGradient>
+    <linearGradient id="die" x2=".9" y2=".4"><stop stop-color="#193568"/><stop offset=".48" stop-color="#577bbc"/><stop offset="1" stop-color="#102346"/></linearGradient>
+    <pattern id="pins" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="6" height="6" rx="1" fill="#d7b87f"/></pattern>
+    <pattern id="blocks" width="20" height="32" patternUnits="userSpaceOnUse"><path fill="none" stroke="#8caeff" stroke-width=".8" d="M0 0h20v32H0zM0 12h20M0 16h20M0 19h20M10 0v12M10 19v13"/></pattern>
+    <g id="banks"><rect width="48" height="65" rx="3" fill="#212a3c" stroke="#a8b8c9" stroke-width="2"/><path d="M6 10h36M6 14h36M6 18h36M6 48h36M6 52h36M6 56h36" stroke="#54627a" stroke-width="2"/></g>
+  </defs>
+  <g transform="matrix(.9 .28 -.85 .52 235 7)">
+    <rect y="22" width="310" height="276" rx="10" fill="#182838"/>
+    <rect width="310" height="276" rx="10" fill="url(#base)" stroke="#799298" stroke-width="3"/>
+    <rect x="6" y="6" width="298" height="264" rx="4" fill="url(#pins)"/>
+    <rect x="22" y="22" width="266" height="232" rx="5" fill="url(#edge)"/>
+    <rect x="30" y="30" width="250" height="216" rx="4" fill="#2c3546"/>
+    <rect x="92" y="39" width="126" height="198" rx="3" fill="url(#die)" stroke="#bdd4f1" stroke-width="3"/>
+    <rect x="95" y="42" width="120" height="192" fill="url(#blocks)"/>
+    <path stroke="#18223d" stroke-width="6" d="M93 138h124"/>
+    <use href="#banks" x="37" y="37"/><use href="#banks" x="37" y="106"/><use href="#banks" x="37" y="175"/>
+    <use href="#banks" x="225" y="37"/><use href="#banks" x="225" y="106"/><use href="#banks" x="225" y="175"/>
+  </g>
+</svg>
